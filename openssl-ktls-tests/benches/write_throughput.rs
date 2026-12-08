@@ -266,7 +266,7 @@ async fn build_client(
             ) {
                 rustls_openssl::default_provider()
             } else {
-                rustls::crypto::ring::default_provider()
+                ring_default_provider()
             };
             let config = ClientConfig::builder_with_provider(Arc::new(provider))
                 .with_safe_default_protocol_versions()
@@ -294,6 +294,11 @@ async fn build_client(
             }
         }
     }
+}
+
+#[allow(deprecated)]
+fn ring_default_provider() -> rustls::crypto::CryptoProvider {
+    rustls::crypto::ring::default_provider()
 }
 
 fn assert_rustls_cipher_suite<IO>(client: &tokio_rustls::client::TlsStream<IO>) {
