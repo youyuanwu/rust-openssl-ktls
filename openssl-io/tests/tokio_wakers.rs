@@ -387,7 +387,7 @@ async fn dropping_a_reader_cannot_strand_a_parked_writer() {
         pair.client_stats.reset();
         {
             let mut buf = [0u8; 64];
-            let mut read = Box::pin(pair.client.read(&mut buf));
+            let mut read = std::pin::pin!(pair.client.read(&mut buf));
             let polled = read.as_mut().poll(&mut Context::from_waker(&waker_a));
             assert!(polled.is_pending(), "the read must park");
             // Dropped here, unpolled again: the waker it left behind is dead.
@@ -635,7 +635,7 @@ async fn a_cancelled_writer_cannot_strand_a_parked_reader() {
         //    stands, leaving a dead waker behind.
         let (b, waker_b) = counting_waker();
         {
-            let mut write = Box::pin(pair.client.write(b"a write that is abandoned"));
+            let mut write = std::pin::pin!(pair.client.write(b"a write that is abandoned"));
             let polled = write.as_mut().poll(&mut Context::from_waker(&waker_b));
             assert!(polled.is_pending(), "the gated write must park");
         }

@@ -1061,7 +1061,7 @@ async fn shutdown_after_a_cancelled_write_still_delivers_one_close_notify() {
     let (_idle, waker) = counting_waker();
     let cancelled = b"never delivered, never staged".to_vec();
     {
-        let mut write = Box::pin(client.write(&cancelled));
+        let mut write = std::pin::pin!(client.write(&cancelled));
         assert!(
             write
                 .as_mut()
@@ -1180,7 +1180,7 @@ async fn repeated_read_and_write_cancellation_keeps_the_session_sound() {
             let (_idle, waker) = counting_waker();
             {
                 let cancelled = vec![0xFFu8; 64];
-                let mut write = Box::pin(client.write(&cancelled));
+                let mut write = std::pin::pin!(client.write(&cancelled));
                 assert!(
                     write
                         .as_mut()
@@ -1191,7 +1191,7 @@ async fn repeated_read_and_write_cancellation_keeps_the_session_sound() {
             }
             {
                 let mut buf = [0u8; 64];
-                let mut read = Box::pin(client.read(&mut buf));
+                let mut read = std::pin::pin!(client.read(&mut buf));
                 assert!(
                     read.as_mut()
                         .poll(&mut Context::from_waker(&waker))
@@ -1259,7 +1259,7 @@ async fn a_peer_that_vanishes_mid_handshake_fails_the_accepting_side() {
     // The client emits its first flight and then parks waiting for the server.
     let (_idle, waker) = counting_waker();
     {
-        let mut connect = Box::pin(client.connect());
+        let mut connect = std::pin::pin!(client.connect());
         assert!(
             connect
                 .as_mut()
@@ -1984,7 +1984,7 @@ async fn a_cancelled_pending_read_loses_no_plaintext() {
             let (counter, waker) = counting_waker();
             let mut buf = [0xEEu8; 64];
             {
-                let mut read = Box::pin(client.read(&mut buf));
+                let mut read = std::pin::pin!(client.read(&mut buf));
                 let polled = read.as_mut().poll(&mut Context::from_waker(&waker));
                 assert!(
                     polled.is_pending(),
